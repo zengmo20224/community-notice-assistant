@@ -1,0 +1,13 @@
+.help-card { display: flex; flex-direction: column; gap: 20rpx; margin: 24rpx; padding: 28rpx; border-radius: 22rpx; background: var(--surface); color: var(--ink); font-size: 34rpx; }
+.help-card form { display: flex; flex-direction: column; gap: 22rpx; }
+.heading { font-size: 46rpx; font-weight: bold; }
+.subject { font-size: 37rpx; font-weight: bold; }
+.help-card button { width: 100%; font-size: 34rpx; background: var(--primary-soft); color: var(--primary); }
+.help-card button.selected, .help-card button.primary { background: var(--primary); color: var(--surface); font-weight: bold; }
+.help-card button[disabled] { background: var(--disabled-bg); color: var(--muted); }
+.help-card input, .help-card textarea { box-sizing: border-box; width: 100%; padding: 20rpx; min-height: 86rpx; background: var(--surface); border: 2rpx solid var(--field-line); border-radius: 12rpx; }
+.help-card textarea { height: 200rpx; }
+.help-card navigator { color: var(--primary); text-decoration: underline; padding: 10rpx 0; }
+.help-card .error { color: var(--danger); }
+.help-card .success { color: var(--success); font-weight: bold; }
+.help-card .body { white-space: pre-wrap; overflow-wrap: anywhere; }

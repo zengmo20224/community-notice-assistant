@@ -1,0 +1,56 @@
+<view class="main">
+  <text class="title">家庭联系人</text>
+  <text wx:if="{{error}}" class="error copy" role="alert">{{error}}</text>
+  <text wx:if="{{message}}" class="copy" role="status">{{message}}</text>
+  <navigator wx:if="{{!signedIn}}" class="panel link" url="/pages/account/index?back=1">登录居民账号 ›</navigator>
+  <block wx:elif="{{resident}}">
+    <form class="panel" bindsubmit="save">
+      <text class="subheading">我的居民资料</text>
+      <text class="meta">称呼</text>
+      <input class="field" name="name" maxlength="100" value="{{resident.name}}" aria-label="称呼" />
+      <text class="meta">楼栋（选填，代办时使用）</text>
+      <input class="field" name="building" maxlength="24" value="{{resident.building}}" placeholder="例如 3号楼" aria-label="楼栋" />
+      <text class="meta">回拨电话（选填）</text>
+      <input class="field" name="phone" type="text" maxlength="20" value="{{resident.phone}}" placeholder="例如 13800000000" aria-label="回拨电话" />
+      <text class="meta">提交求助时可选择是否提供回拨电话。</text>
+      <view class="copy"><switch color="#205F78" checked="{{senior}}" bindchange="toggleSenior" disabled="{{busy}}" aria-label="长辈模式" />长辈模式</view>
+      <text wx:if="{{resident.senior && !senior}}" class="copy">保存后，已授权的家属和常用联系人将解除关联。</text>
+      <button form-type="submit" disabled="{{busy}}">保存资料</button>
+    </form>
+    <view wx:if="{{resident.senior}}" class="panel">
+      <text class="subheading">家属邀请与常用联系人</text>
+      <text wx:if="{{!family.length}}" class="copy">家属可以使用您的居民账号发来邀请。</text>
+      <view wx:for="{{family}}" wx:key="userId" class="change-item">
+        <text class="copy">{{item.name}} · {{item.confirmed ? (item.userId === resident.primaryFamilyId ? '常用联系人' : '已授权') : '待确认'}}</text>
+        <text wx:if="{{!item.confirmed}}" class="meta">同意后，家属可查看您的办理楼栋、代为办理并推荐通知。</text>
+        <button wx:if="{{!item.confirmed}}" bindtap="consent" data-id="{{item.userId}}" data-confirmed="{{true}}" disabled="{{busy}}">同意关联</button>
+        <button wx:if="{{item.confirmed && item.userId !== resident.primaryFamilyId}}" bindtap="primary" data-id="{{item.userId}}" disabled="{{busy}}">设为常用联系人</button>
+        <button wx:if="{{item.userId === resident.primaryFamilyId}}" class="secondary" bindtap="primary" disabled="{{busy}}">取消常用联系人</button>
+        <button class="secondary" bindtap="consent" data-id="{{item.userId}}" data-confirmed="{{false}}" disabled="{{busy}}">{{item.confirmed ? '解除关联' : '拒绝邀请'}}</button>
+      </view>
+    </view>
+    <form class="panel" bindsubmit="invite">
+      <text class="subheading">邀请长辈关联</text>
+      <input class="field" name="account" maxlength="80" placeholder="长辈的居民账号" aria-label="长辈的居民账号" />
+      <button form-type="submit" disabled="{{busy}}">发送关联邀请</button>
+      <view wx:for="{{sent}}" wx:key="userId" class="change-item">
+        <text class="copy">{{item.name}} · 已授权</text>
+        <button class="secondary" bindtap="leave" data-id="{{item.userId}}" disabled="{{busy}}">解除关联</button>
+      </view>
+    </form>
+    <view wx:if="{{elders.length > 1}}" class="panel">
+      <text class="subheading">为长辈办理</text>
+      <picker range="{{elders}}" range-key="name" value="{{elderIndex}}" bindchange="chooseElder" disabled="{{busy}}">
+        <view class="field">{{elders[elderIndex].name}} ›</view>
+      </picker>
+      <text wx:if="{{elderIndex}}" class="copy">办理楼栋 {{elders[elderIndex].building || '长辈尚未填写'}}</text>
+      <picker range="{{notices}}" range-key="title" value="{{noticeIndex}}" bindchange="chooseNotice" disabled="{{busy}}">
+        <view class="field">{{notices[noticeIndex].title || '选择通知'}} ›</view>
+      </picker>
+      <text wx:if="{{progress.heard}}" class="copy">家人已听完最新版。</text>
+      <text wx:if="{{progress.pending}}" class="copy">已安排收听。</text>
+      <text wx:if="{{progressError}}" class="meta">{{progressError}}</text>
+      <button bindtap="recommend" disabled="{{busy || !elderIndex || !noticeIndex || !progress || progress.pending || progress.status === 'unavailable'}}">{{progress.heard ? '提醒再听一次' : '让家人下次先听'}}</button>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,24 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env*.example
+.envrc
+.cursorignore
+.cursorindexingignore
+
+# Runtime data and logs
+.run/
+.logs/
+*.log
+server-spring/data/
+*.dpapi
+
+# Java builds
+target/
+.flattened-pom.xml
+
+# Frontend packages and build output
+node_modules/
+law_front/dist/
+law_front/.playwright-cli/
+miniprogram/project.private.config.json

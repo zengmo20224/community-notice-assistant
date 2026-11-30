@@ -1,0 +1,169 @@
+.community .resident-records,
+.community .family-follow {
+  --resident-paper: var(--white);
+  --resident-forest: var(--blue);
+  --resident-ink: var(--ink);
+  --resident-muted: var(--muted);
+  --resident-line: var(--border);
+  --resident-pale: var(--blue-wash);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.community .resident-records {
+  width: min(100%, 880px);
+  margin-inline: auto;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.community .resident-page-head,
+.community .resident-record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.community .resident-page-head {
+  border-block-end: 1px solid var(--resident-line);
+  padding-block: .25rem 1.4rem;
+}
+
+.community .resident-page-head h1,
+.community .resident-record-head h2,
+.community .resident-empty h2,
+.community .resident-account-form h2 {
+  color: var(--resident-ink);
+  margin: 0;
+}
+
+.community .resident-page-head p,
+.community .resident-record-head p,
+.community .resident-empty p {
+  color: var(--resident-muted);
+  margin: .3rem 0 0;
+}
+
+.community .family-record-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: .75em; width: 100%; }
+.community .resident-record-head p {
+  margin: 0 0 .25rem;
+  font-weight: 650;
+}
+
+.community .resident-record-head h2,
+.community .resident-account-form h2,
+.community .resident-empty h2 {
+  font-size: 1.23rem;
+}
+
+.community .resident-empty,
+.community .resident-records .resident-record,
+.community .resident-records .resident-account-form,
+.community .resident-history .history-card,
+.community .family-follow {
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--resident-line);
+  border-radius: 0;
+  padding: 1.1rem 0 1.4rem;
+}
+
+.community .resident-empty {
+  display: grid;
+  justify-items: start;
+  gap: .6rem;
+  margin: 0;
+}
+
+.community .resident-link {
+  color: var(--resident-forest);
+  font-weight: 700;
+  text-underline-offset: .22em;
+}
+
+.community .resident-record .family-status {
+  align-self: start;
+  background: var(--reminder-background);
+  color: var(--reminder-text);
+  border-radius: 6px;
+  padding: .25rem .62rem;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.community .resident-record .family-status[data-status="relayed"] {
+  background: var(--resident-pale);
+  color: var(--resident-forest);
+}
+
+.community .resident-record .family-status[data-status="relay_again"] {
+  background: var(--correction-background);
+  color: var(--correction-color);
+}
+
+.community .family-arrangement {
+  padding-block: 1rem;
+  border-block: 1px solid var(--resident-line);
+}
+.community .family-arrangement ul { padding-inline-start: 1.3em; margin: 0; }
+.community .family-arrangement li + li { margin-top: .45rem; }
+.community .family-arrangement-stage { background: var(--resident-pale); padding: .8rem 1rem; border-radius: 8px; }
+.community .family-arrangement-stage p { margin: .3rem 0; }
+.community .resident-record-actions { margin: 0; }
+
+.community .family-follow { margin-block: 1rem; padding: 0; }
+.community .family-follow > :not(summary) { margin: 0 1rem 1rem; }
+.community .family-follow > summary {
+  padding: .9rem 1rem;
+  cursor: pointer;
+  color: var(--resident-forest);
+  font-weight: 700;
+}
+.community .family-follow[open] > summary { border-block-end: 1px solid var(--resident-line); margin-block-end: .8rem; }
+.community .family-follow form { max-width: 24rem; }
+.community .family-follow > a { display: inline-block; }
+
+.community .resident-account-signed-out { max-width: 520px; }
+.community .resident-account .resident-account-content { gap: 1rem; }
+.community .resident-account .resident-account-form { width: min(100%, 520px); gap: 1rem; }
+.community .resident-account .resident-account-form label { display: grid; gap: .35rem; }
+
+.community .resident-account-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .65rem;
+}
+.community .resident-account-services a {
+  display: flex;
+  align-items: center;
+  min-height: 3.6rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--resident-line);
+  border-radius: 8px;
+  background: var(--resident-paper);
+  color: var(--resident-forest);
+  font-weight: 700;
+  text-underline-offset: .22em;
+}
+.community .resident-account-services a:hover { background: var(--resident-pale); }
+.community .resident-account-links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+
+.community .resident-history .history-card { margin: 0; }
+.community .resident-history .history-card small { color: var(--resident-muted); }
+.community .resident-history .history-card h2 { color: var(--resident-ink); }
+.community .resident-history .history-card h3 { font-size: 1rem; }
+.community .resident-history .history-card details {
+  background: var(--resident-pale);
+  border: 1px solid var(--resident-line);
+  border-radius: 8px;
+  padding: .65rem .85rem;
+  margin-block: .6rem;
+}
+.community .resident-history .history-card summary { cursor: pointer; color: var(--resident-forest); font-weight: 650; }
+.community .resident-history .history-card blockquote {
+  border-inline-start: 2px solid var(--border);
+  margin: .7rem 0;
+  padding-inline-start: .85rem;
+}

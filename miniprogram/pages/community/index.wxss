@@ -1,0 +1,4 @@
+.chat-page { min-height: 100vh; background: var(--paper); }
+.turn { padding-top: 22rpx; }
+.my-question { margin: 4rpx 0 14rpx 82rpx; border-radius: 24rpx; padding: 20rpx 26rpx; background: var(--primary-soft); color: var(--ink); }
+.turn .panel { margin-right: 36rpx; }

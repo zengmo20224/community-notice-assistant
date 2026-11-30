@@ -1,0 +1,74 @@
+<view class="main senior-home">
+  <view class="resident-top">
+    <text class="edition-label">长辈版</text>
+    <button class="mode-switch" bindtap="changeMode">切换到标准版</button>
+  </view>
+  <text class="title">社区通知</text>
+  
+  <navigator wx:if="{{unreadReplies}}" class="resident-link" url="/pages/inbox/inbox">社区有回复（{{unreadReplies}}）</navigator>
+  <view wx:if="{{featured}}" class="panel featured-listen">
+    <view class="notice-eyebrow {{currentItem.speech_mode === 'brief_recall' ? 'is-correction' : ''}}"><view class="notice-marker" /> <text>{{currentItem.speech_mode === 'brief_recall' ? '上次播报纠错' : currentItem.speech_mode === 'changes' ? '这条通知有更新' : currentItem.speech_mode === 'current_arrangement' ? '当前办理安排' : '当前通知'}}</text></view>
+    <text class="heading">{{featured.title}}</text>
+    <text wx:if="{{currentItem.scope_notice}}" class="meta">{{currentItem.scope_notice}}</text>
+    <text wx:if="{{finished}}" class="senior-hint" role="status">这条通知已听完</text>
+    <view class="senior-primary">
+      <button class="big-action voice-action" bindtap="listen">{{playState === 'loading' || playState === 'playing' ? '停止播放' : '听通知'}}</button>
+      <navigator class="ask-action big-action" url="/pages/detail/index?id={{featured.id}}&ask=1">问社区</navigator>
+    </view>
+    <view class="small-actions">
+      <button wx:if="{{finished || hasNext}}" class="next-item" bindtap="nextNotice">{{hasNext ? '下一条' : '结束'}}</button>
+    </view>
+      <text wx:if="{{playState === 'loading'}}" class="meta" role="status">正在准备语音……</text>
+      <text wx:if="{{playState === 'playing'}}" class="meta" role="status">{{currentItem.speech_mode === 'changes' || currentItem.speech_mode === 'brief_recall' ? '正在播放通知更新' : '正在播放通知'}}</text>
+      <text wx:if="{{playMessage}}" class="copy" role="status">{{playMessage}}</text>
+      <navigator wx:if="{{correctionPresent}}" class="link correction-alert" url="/pages/detail/index?id={{featured.id}}{{correction ? '&correction=' + correction.id : ''}}">通知已有更正，查看当前安排 ›</navigator>
+      <button wx:if="{{guideView || previewPoints.length || speechText || previewText}}" class="text-action reading-toggle" bindtap="toggleReading">{{readingOpen ? '收起文字' : '查看通知文字'}}</button>
+      <view wx:if="{{guideView && readingOpen}}" class="resident-fact">
+        <text class="subheading">{{currentItem.speech_mode === 'brief_recall' ? '上次播报纠错' : currentItem.speech_mode === 'changes' ? '这次改了什么' : '当前办理指引'}}{{guideBuilding ? ' · '+guideBuilding : ''}}</text>
+        <text wx:if="{{guideView.message && (readingOpen || guideView.buildings.length)}}" class="copy" selectable>{{guideView.message}}</text>
+        <button wx:for="{{guideView.buildings}}" wx:key="*this" class="secondary" bindtap="chooseHomeBuilding" data-building="{{item}}">{{item}}</button>
+        <button wx:if="{{guideView.buildings.length}}" class="secondary" bindtap="toggleOtherBuilding">其他楼栋</button>
+        <view wx:if="{{otherBuildingOpen && guideView.buildings.length}}"><input type="number" maxlength="4" placeholder="楼号，如 4" bindinput="inputOtherBuilding"/><button bindtap="chooseOtherBuilding">查看这栋</button></view>
+        <navigator wx:if="{{readingOpen}}" wx:for="{{guideView.sources}}" wx:key="url" class="link" url="{{item.url}}">查看出处 · 原文第 {{item.paragraph}} 段 ›</navigator>
+      </view>
+      <block wx:if="{{readingOpen}}">
+      <view wx:if="{{previewPoints.length}}" class="resident-facts">
+        <text class="subheading">{{guideView ? '已核对的要点' : sourceFallback ? '原文提取要点 · 未经人工核准' : '适老简版'}}</text>
+        <block wx:if="{{guideView}}">
+          <view wx:for="{{previewPoints}}" wx:key="index" class="reading-point">
+            <text class="fact-label">{{item.label}}</text>
+            <text class="copy" selectable>{{item.text}}</text>
+          </view>
+        </block>
+        <block wx:else>
+          <text wx:for="{{previewParagraphs}}" wx:key="index" class="reading-point copy" selectable>{{item}}</text>
+        </block>
+        <button wx:if="{{previewSources.length}}" class="text-action" bindtap="togglePreviewSources">{{previewSourcesOpen ? '收起原文依据' : '核对原文依据'}}</button>
+        <block wx:if="{{previewSourcesOpen}}">
+          <navigator wx:for="{{previewSources}}" wx:key="url" class="link citation-link" url="{{item.url}}">查看出处 · 原文第 {{item.paragraph}} 段 ›</navigator>
+        </block>
+      </view>
+      <text wx:elif="{{!guideView && !correctionPresent && (speechText || previewText)}}" class="copy" selectable>{{speechText || previewText}}</text>
+      </block>
+      <navigator wx:if="{{readingOpen}}" class="link original-link" url="/pages/detail/index?id={{featured.id}}&original=1">查看原文 ›</navigator>
+    </view>
+
+  <text wx:if="{{loading}}" role="status">正在读取通知……</text>
+  <view wx:elif="{{error}}" role="alert">{{error}}<button class="secondary" bindtap="load">重新读取</button></view>
+  <view wx:elif="{{!featured}}" class="panel">
+    <text class="heading">暂时没有待听通知</text>
+    <view class="senior-primary">
+      <navigator class="voice-action big-action" url="/pages/notices/index?senior=1">听以前的通知</navigator>
+      <navigator class="ask-action big-action" url="/pages/community/index">问社区</navigator>
+    </view>
+  </view>
+  <navigator wx:if="{{featured || error}}" class="resident-link archive-link" url="/pages/notices/index?senior=1">找其他通知</navigator>
+  <button class="text-action service-toggle" bindtap="toggleServices">{{servicesOpen ? '收起其他服务' : '其他服务'}}</button>
+  <view wx:if="{{servicesOpen}}">
+  <navigator wx:if="{{!signedIn}}" class="resident-link" url="/pages/account/index?back=1">登录居民账号</navigator>
+  <navigator class="resident-link" url="/pages/contacts/index">我的家人和楼号</navigator>
+  <navigator class="resident-link" url="/pages/inbox/inbox">我的求助与回复</navigator>
+  </view>
+</view>
+
+

@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const { test } = require('node:test')
+
+test('答复和正式说明中的主要操作在长原文背景之前', () => {
+  const template = readFileSync(join(__dirname, '../pages/detail/index.wxml'), 'utf8')
+  const answerStart = template.indexOf('id="notice-answer"')
+  const formalStart = template.indexOf('id="formal-clarification"')
+  const helpStart = template.indexOf('id="community-help"')
+  assert.ok(answerStart >= 0 && answerStart < formalStart && formalStart < helpStart)
+  const answer = template.slice(answerStart, formalStart)
+  const formal = template.slice(formalStart, helpStart)
+  assert.equal((answer.match(/bindtap="followUp"/g) || []).length, 1)
+  assert.equal((formal.match(/bindtap="showAnswer"/g) || []).length, 1)
+  assert.match(answer, /\{\{answer\.answer\}\}[\s\S]*bindtap="openClarification"[\s\S]*bindtap="playAnswer"[\s\S]*bindtap="followUp"[\s\S]*is="citationLink"/)
+  assert.match(formal, /\{\{formalClarification\.answer\}\}[\s\S]*bindtap="showAnswer"[\s\S]*is="citationLink"/)
+})

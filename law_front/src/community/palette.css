@@ -1,0 +1,17 @@
+:root {
+  --page-background: #f7f8f5;
+  --senior-background: #faf8f2;
+  --surface: #ffffff;
+  --text-color: #203344;
+  --muted-color: #435668;
+  --action-color: #205f78;
+  --action-hover: #174a60;
+  --action-background: #eef5f7;
+  --line-color: #d4dee2;
+  --control-line-color: #768997;
+  --reminder-background: #fff1d6;
+  --reminder-text: #754514;
+  --reminder-line-color: #d7ae73;
+  --correction-color: #963f32;
+  --correction-background: #f9ebe8;
+}

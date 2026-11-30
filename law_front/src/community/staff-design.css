@@ -1,0 +1,166 @@
+.community .staff-workspace {
+  min-width: 0;
+}
+
+.community .staff-masthead {
+  margin-bottom: 1.4rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.community .staff-masthead-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding-block: .2rem 1rem;
+}
+
+.community .staff-masthead-title h1 {
+  font-family: var(--serif, serif);
+  font-size: clamp(1.6rem, 3.4vw, 2.65rem);
+  line-height: 1.2;
+}
+
+.community .staff-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25em 1.5em;
+}
+
+.community .staff-navigation a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: .4rem;
+  color: var(--ink);
+  border-block-end: 3px solid transparent;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.community .staff-navigation a:hover { text-decoration: underline; }
+.community .staff-navigation a.router-link-exact-active { border-color: var(--blue); color: var(--blue); }
+
+.community .staff-workspace .staff-grid {
+  grid-template-columns: minmax(235px, .85fr) minmax(0, 2.2fr);
+  gap: clamp(.8rem, 2.4vw, 1.6rem);
+}
+
+.community .staff-workspace .panel { background: var(--white); border-color: var(--border); }
+.community .staff-workspace .staff-sidebar { align-content: start; }
+
+.community .staff-list-heading { gap: .5rem; }
+.community .staff-list-heading h2 { font-size: 1.14em; }
+.community .staff-list-heading .primary { padding-inline: .65em; font-size: .88em; }
+.community .staff-sidebar > form { background: var(--blue-wash); border-radius: .5rem; padding: .75rem; }
+.community .staff-workspace .staff-list { gap: 0; border-block-start: 1px solid var(--border); }
+.community .staff-workspace .staff-list button {
+  background: transparent;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-block-end: 1px solid var(--border);
+  border-radius: 0;
+  min-height: 55px;
+  padding: .55rem .75rem;
+}
+.community .staff-workspace .staff-list button:is([aria-current], :hover) {
+  background: var(--blue-wash);
+  border-inline-start-color: var(--blue);
+}
+.community .staff-workspace .staff-list button > span { font-weight: 650; }
+
+.community .staff-workspace .staff-editor { border-block-start: 1px solid var(--border); }
+.community .staff-workspace .staff-editor > .inline-heading { padding-block-end: .4rem; }
+.community .staff-section-links,
+.community .staff-published-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 .35rem;
+}
+.community .staff-section-links { border-block: 1px solid var(--border); }
+.community .staff-section-links a,
+.community .staff-published-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .55rem;
+  font-size: .92em;
+}
+.community .staff-section-links a:hover,
+.community .staff-published-links a:hover { background: var(--blue-wash); }
+.community .staff-published-links { padding-block: .35rem; }
+.community .staff-published-links > strong { margin-inline-end: .35em; font-size: .92em; }
+.community .staff-published-links :is(a, button) { font-weight: 400; }
+
+.community .staff-workspace :is(.staff-editor-section, .rules, #service-status-review, #senior-brief-review, #staff-help) {
+  scroll-margin-top: 1rem;
+}
+
+.community .staff-workspace :is(.staff-editor-section, .rules, #service-status-review) {
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.community .staff-workspace .staff-editor #notice-original .form-block {
+  padding-block-start: .65rem;
+}
+
+.community .staff-workspace .staff-title-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.community .staff-workspace .rule-card,
+.community .staff-workspace .paragraphs li,
+.community .staff-workspace .staff-help-merge {
+  background: var(--blue-wash);
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  padding: .85rem;
+}
+
+.community .staff-workspace :is(.staff-preview, blockquote) { border-inline-start-color: var(--border); }
+
+.community .staff-workspace .staff-publish-actions {
+  padding: 1rem;
+  background: var(--blue-wash);
+  border-radius: .5rem;
+}
+
+.community .staff-workspace .inbox-overview {
+  background: var(--white);
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+}
+.community .staff-workspace .inbox-summary { gap: .45rem; }
+.community .staff-workspace .inbox-summary button { grid-template-columns: 1fr auto; align-items: center; background: var(--blue-wash); }
+.community .staff-workspace .inbox-summary button[aria-pressed="true"] { background: var(--blue); }
+.community .staff-workspace .inbox-summary button:first-child { border-inline-start-width: 1px; }
+.community .staff-workspace .staff-help-request { background: var(--white); border-color: var(--border); }
+.community .staff-workspace .staff-help-request[open] { border-inline-start: 3px solid var(--blue); }
+.community .staff-workspace .staff-help-request summary { overflow-wrap: anywhere; }
+
+.community .staff-login {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 29rem);
+  margin: clamp(1rem, 7vw, 4.5rem) auto;
+}
+.community .staff-login > .panel { padding: clamp(1.15rem, 4vw, 2rem); border-block-start: 2px solid var(--border); }
+.community .staff-login-heading { border-block-end: 1px solid var(--border); padding-block-end: .85rem; }
+.community .staff-login-heading h1 { font-family: var(--serif, serif); }
+.community .staff-login form > .primary { justify-self: stretch; }
+.community .staff-login > .panel > a { justify-self: start; }
+
+.community .staff-workspace .staff-frequent { margin-block-end: 1rem; }
+.community .staff-workspace .history-card { background: var(--white); border-color: var(--border); }
+
+@media (max-width: 850px) {
+  .community .staff-workspace .staff-grid { grid-template-columns: minmax(0, 1fr); }
+  .community .staff-workspace .staff-list { max-block-size: 18rem; overflow-y: auto; scrollbar-gutter: stable; }
+}
+@media (max-width: 640px) {
+  .community .staff-navigation { gap: 0 1em; }
+  .community .staff-workspace .staff-title-fields,
+  .community .staff-workspace .two-columns { grid-template-columns: minmax(0, 1fr); }
+}

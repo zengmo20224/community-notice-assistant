@@ -1,0 +1,389 @@
+<view class="main {{standardMode ? 'standard-detail' : 'senior-detail'}}">
+  <view wx:if="{{historyRecordBusy || historyRecordError || historyRecord}}" id="recorded-clarification" class="panel">
+    <text class="heading">当时的正式补充说明</text>
+    <text wx:if="{{historyRecordBusy}}" role="status">正在核对当前效力……</text>
+    <block wx:elif="{{historyRecordError}}">
+      <text class="error" role="status">{{historyRecordError}}</text>
+      <button class="secondary" bindtap="loadHistoryRecord">重试</button>
+    </block>
+    <block wx:elif="{{historyRecord}}">
+      <text id="recorded-clarification-status" class="copy {{historyRecord.clarification_status === 'withdrawn' ? 'error' : 'notice-warning'}}" role="status">{{historyRecord.statusText}}</text>
+      <text class="subheading">{{historyRecord.question}}</text>
+      <block wx:if="{{historyRecord.separateAnswer}}">
+        <text class="subheading">当时的答复</text>
+        <text class="copy" selectable>{{historyRecord.separateAnswer}}</text>
+      </block>
+      <text class="subheading">正式补充说明原文 · {{historyRecord.clarification.title}}</text>
+      <text class="copy" selectable>{{historyRecord.clarification.answer}}</text>
+      <text wx:if="{{historyRecord.background_citations.length}}" class="subheading">原通知背景</text>
+      <text wx:for="{{historyRecord.background_citations}}" wx:key="paragraph" class="copy" selectable>{{item.text}}</text>
+    </block>
+  </view>
+  <view wx:if="{{loading}}" role="status">正在读取公告……</view>
+  <view wx:elif="{{error}}" class="panel">
+    <view class="error" role="alert">{{error}}</view>
+    <button bindtap="reload">重新读取</button>
+    <navigator class="link" url="{{standardMode ? '/pages/notices/index' : '/pages/notices/index?senior=1'}}" open-type="redirect">返回社区公告</navigator>
+  </view>
+  <block wx:elif="{{notice}}">
+    <view wx:if="{{!standardMode && !sourceOnly}}" class="senior-detail-toolbar">
+      <navigator url="/pages/home/index" open-type="reLaunch">‹ 回首页</navigator>
+      <button wx:if="{{!stale}}" class="text-action" bindtap="requestContact">找人帮忙</button>
+    </view>
+    <view wx:if="{{!askEntry || sourceOpen || sourceMessage || guideIntent !== 'overview'}}" class="panel" id="announcement">
+      <view class="announcement-header">
+        <text class="title">{{notice.title}}</text>
+        <view class="meta">{{notice.category}} {{notice.date}}<text wx:if="{{notice.issuer}}"> · {{notice.issuer}}</text> · 第 {{notice.version}} 版</view>
+      </view>
+      <view wx:if="{{period.ended}}" class="rule">
+        <text class="subheading">这件事已经结束</text><text class="copy">以下为历史公告。</text>
+        <button wx:if="{{!standardMode}}" class="secondary" bindtap="playEnded">听结束提示</button>
+      </view>
+      <navigator wx:if="{{sourceOnly}}" class="link" open-type="redirect" url="/pages/detail/index?id={{notice.id}}{{standardMode ? '&standard=1' : ''}}">查看公告详情 ›</navigator>
+      <block wx:else>
+      <view wx:if="{{!stale && changes && changes.state !== 'unavailable' && (changes.items.length || changes.review || notice.corrections.length)}}" id="changes" class="change-panel {{changes.items.length || changes.review ? 'change-highlight' : ''}}">
+        <text class="subheading">{{changes.state === 'changed' ? '和上次看相比' : '更正记录'}}</text>
+        <text wx:if="{{!standardMode && changes.state === 'first'}}" class="meta">{{changes.items.length ? '本机没有上次记录，以下显示已公开的更正。' : '本机没有上次记录，目前没有公开的关联更正。'}}</text>
+        <text wx:if="{{!standardMode && changes.state === 'same'}}" class="meta">和本机上次记录相比，未发现新增或开始适用的更正。</text>
+        <text wx:if="{{changes.review}}" class="copy">公告或更正资料已更新，请对照当前原文和办理安排核实。</text>
+        <view wx:for="{{changes.items}}" wx:key="id" class="change-item">
+          <text class="change-state {{item.kind !== 'base' ? 'change-state-correction' : ''}}">{{item.timing === 'future' ? '尚未生效' : (item.timing === 'text' ? '文字更正' : (item.timing === 'mixed' ? '部分安排尚未生效' : (item.timing === 'effective' ? (item.kind === 'base' ? '办理安排开始适用' : '更正开始适用') : '已发布更正')))}}</text>
+          <text class="copy change-title">{{item.title}}</text>
+          <text wx:if="{{item.scope}}" class="meta">涉及 {{item.scope}}</text>
+          <text wx:if="{{item.date}}" class="meta">生效日期 {{item.date}}</text>
+          <text wx:if="{{item.timing === 'text'}}" class="meta">请打开原文核对涉及的事项。</text>
+          <button wx:if="{{item.kind === 'base'}}" class="text-action change-link" bindtap="showOriginal">查看公告原文 ›</button>
+          <navigator wx:else class="link change-link" url="/pages/detail/index?id={{item.id}}&version={{item.version}}&original=1{{standardMode ? '&standard=1' : ''}}">查看更正原文 ›</navigator>
+        </view>
+        <view wx:if="{{changes.state === 'same' && notice.corrections.length}}">
+          <navigator wx:for="{{notice.corrections}}" wx:key="id" class="link change-link" url="/pages/detail/index?id={{item.id}}&version={{item.version}}&original=1{{standardMode ? '&standard=1' : ''}}">查看更正 · {{item.title}} ›</navigator>
+        </view>
+      </view>
+      <view wx:if="{{stale}}" class="error" role="alert">公告或关联依据已有更新，或暂时无法联网核实。</view>
+      <button wx:if="{{stale}}" bindtap="reload">重新读取公告</button>
+      <block wx:else>
+        <navigator wx:if="{{!standardMode && familyMode}}" class="link" url="/pages/family/index?id={{notice.parent_notice_id || notice.id}}">关注并转告家人 ›</navigator>
+        <view wx:if="{{!standardMode}}" class="detail-actions">
+          <button wx:if="{{playState !== 'loading' && playState !== 'playing'}}" class="voice-action senior-primary" disabled="{{guideLoading || briefLoading || periodLoading}}" bindtap="playNotice">{{initialQueueMode === 'current_arrangement' ? '听当前安排' : initialQueueMode === 'brief_recall' ? '听纠错说明' : initialQueueMode === 'changes' ? '听最新变化' : '听这份通知'}}</button>
+          <button wx:else class="voice-action senior-primary" bindtap="stopAnswer">{{playState === 'loading' ? '正在准备 · 点此停止' : '正在朗读 · 点此停止'}}</button>
+          <text wx:if="{{playMessage}}" class="error" role="status">{{playMessage}}</text>
+          <view class="detail-secondary-actions">
+            <button wx:if="{{!askEntry}}" class="secondary ask-action" bindtap="openQuestions">问社区</button>
+            <button class="secondary source-action" bindtap="toggleSource">{{sourceOpen ? '收起原文' : '看通知原文'}}</button>
+          </view>
+          <button class="text-action notice-text-toggle" bindtap="toggleNoticeText">{{noticeTextOpen ? '收起简版文字' : '看简版文字'}}</button>
+        </view>
+        <view id="guide-result"></view>
+        <view wx:if="{{standardMode && guideIntent === 'overview' && guideLoading}}" class="meta" role="status">正在核对办理状态……</view>
+        <view wx:if="{{standardMode && guideIntent === 'overview' && guideError}}" class="error" role="status">{{guideError}}</view>
+        <view wx:if="{{standardMode && guideIntent === 'overview' && guideView && (guideView.restricted || notice.corrections.length || guide.lifecycle.results.length)}}" class="rule">
+          <text class="subheading">当前办理状态</text>
+          <text class="copy">{{guideView.message || '办理安排可能已有更正，请核对当前依据。'}}</text>
+          <navigator wx:for="{{guideView.sources}}" wx:key="url" class="link" url="{{item.url}}&standard=1">查看状态依据 · 第 {{item.paragraph}} 段 ›</navigator>
+        </view>
+        <block wx:if="{{!standardMode || guideIntent !== 'overview'}}">
+        <view wx:if="{{!standardMode && noticeTextOpen && plainNotice && brief.status !== 'correction_present' && (!briefOpen || (brief.status !== 'approved' && brief.intro_mode !== 'source_extract'))}}">
+          <text class="subheading">暂无核对简版</text>
+          <text class="copy" selectable>请主动展开公告原文核对。</text>
+        </view>
+        <view wx:if="{{guideLoading}}" role="status">正在核对办理安排……</view>
+        <view wx:if="{{guideError}}" class="error" role="alert">{{guideError}}</view>
+        <button wx:if="{{guideError}}" class="text-action" bindtap="reload">重新读取安排</button>
+        <block wx:if="{{guide && (guide.status !== 'no_rules' || guide.approved_overview || guideIntent !== 'overview' || notice.corrections.length)}}">
+          <view wx:if="{{notice.corrections.length || guide.lifecycle_restricted || guide.lifecycle.results.length}}" class="rule">
+            <view wx:for="{{guideView.points}}" wx:key="label"><text class="subheading">{{item.label}}</text><text class="copy">{{item.text}}</text>
+              <navigator wx:for="{{item.sources}}" wx:for-item="source" wx:key="url" class="link" url="{{source.url}}{{standardMode ? '&standard=1' : ''}}">查看原文第 {{source.paragraph}} 段 ›</navigator>
+            </view>
+            <navigator wx:for="{{guideView.sources}}" wx:key="url" class="link" url="{{item.url}}{{standardMode ? '&standard=1' : ''}}">查看状态依据 · 第 {{item.paragraph}} 段 ›</navigator>
+          </view>
+          <text wx:if="{{guide.speech_text && (standardMode || noticeTextOpen || guideIntent !== 'overview' || guide.lifecycle_restricted || guide.status === 'conflict')}}" class="copy action-copy" selectable>{{guide.speech_text}}</text>
+          <view wx:if="{{guide.message && guide.message !== guide.speech_text}}" class="meta" role="status">{{guide.message}}</view>
+          <view wx:if="{{guide.status === 'select_building'}}">
+            <text class="subheading">您要查哪一栋？</text>
+            <button wx:for="{{guide.buildings}}" wx:key="*this" class="secondary" data-building="{{item}}" bindtap="chooseGuideBuilding">{{item}}</button>
+          </view>
+          <button wx:if="{{guide.batches.length}}" class="text-action" bindtap="showBatches">{{batchesOpen ? '收起各栋安排' : (guide.status === 'select_building' ? '不清楚，查看各栋安排' : '查看各栋安排')}}</button>
+          <view wx:for="{{batchesOpen ? guideBatches : []}}" wx:key="building" class="rule">
+            <text class="subheading">{{item.building || '通用安排'}}</text>
+            <view wx:if="{{item.status === 'conflict'}}">本栋的部分办理安排有冲突，请社区核实。</view>
+            <view wx:if="{{!item.rows.length && item.status !== 'conflict'}}">当前无已确认安排。</view>
+            <view wx:for="{{item.rows}}" wx:for-item="step" wx:key="field">
+              <text class="copy" selectable>{{step.display_value || step.value}}</text>
+              <template wx:if="{{step.citation}}" is="citationLink" data="{{citation: step.citation}}" />
+            </view>
+          </view>
+          <block wx:if="{{guideIntent === 'materials' && guide.materials.length && guide.status === 'matched'}}">
+            <text wx:if="{{showIdExplanation}}" class="copy">“本人有效身份证原件”指办理人自己的身份证实物，证件须在有效期内。</text>
+            <button class="text-action" bindtap="toggleMaterials">{{materialsOpen ? '收起材料依据' : '查看材料依据'}}</button>
+            <view wx:if="{{materialsOpen}}">
+              <view wx:for="{{guide.materials}}" wx:key="index" class="rule">
+                <text class="copy" selectable>{{item.text}}</text>
+                <template wx:if="{{item.citation}}" is="citationLink" data="{{citation: item.citation}}" />
+              </view>
+            </view>
+          </block>
+          <block wx:elif="{{guide.rows.length}}">
+            <button class="text-action" bindtap="toggleGuideSources">{{guideSourcesOpen ? '收起办理依据' : '查看办理依据'}}</button>
+            <block wx:if="{{guideSourcesOpen}}" wx:for="{{guide.rows}}" wx:key="index">
+              <template wx:if="{{item.citation}}" is="citation" data="{{citation: item.citation}}" />
+            </block>
+          </block>
+        </block>
+        <text wx:elif="{{!standardMode && noticeTextOpen && !plainNotice && !guideLoading && !guideError && !notice.corrections.length}}" class="copy" selectable>请查看公告原文。</text>
+        <button wx:if="{{!standardMode && guideIntent !== 'overview' && guide.speech_token && (playScope !== 'guide' || playState === 'idle' || playState === 'error')}}" class="voice-action" bindtap="playGuide">听一遍</button>
+        <button wx:if="{{(standardMode || askEntry) && playScope === 'guide' && (playState === 'loading' || playState === 'playing')}}" bindtap="stopAnswer">停止播放</button>
+        <view wx:if="{{playScope === 'guide' && playState === 'loading'}}" role="status">正在准备语音……</view>
+        <view wx:if="{{playScope === 'guide' && playMessage}}" class="error" role="status">{{playMessage}}</view>
+
+        <button wx:if="{{!standardMode && guide.speech_token && guideIntent !== 'overview' && formCompleted && !answer}}" class="secondary followup-action" bindtap="followUp">继续追问</button>
+        <button wx:if="{{canSeekHelp && !answer && !helpPreview && !helpReceipt}}" class="text-action" bindtap="requestContact">请家人或社区帮忙</button>
+        <button wx:if="{{!standardMode && !compactBrief}}" class="text-action" bindtap="toggleBrief" hidden="{{!noticeTextOpen}}">{{briefOpen ? '收起适老简版' : '查看适老简版'}}</button>
+        <block wx:if="{{!standardMode && briefOpen}}">
+          <view wx:if="{{briefLoading}}" role="status">正在读取适老简版……</view>
+          <view wx:elif="{{briefError}}" class="meta" role="status">{{briefError}}</view>
+          <view wx:elif="{{(brief.status === 'approved' && brief.intro_mode !== 'full_source') || brief.intro_mode === 'source_extract' || briefPlayback || pendingBriefUpdate}}" class="brief">
+            <text wx:if="{{(!compactBrief || briefPlayback || pendingBriefUpdate) && (briefPlayback.mode !== 'current_arrangement' || noticeTextOpen)}}" class="subheading brief-title">{{briefPlayback || pendingBriefUpdate ? (briefPlayback.mode === 'current_arrangement' ? '当前办理安排' : briefPlayback.mode === 'brief_recall' ? '之前的播报已更正' : '通知更新') : brief.intro_mode === 'source_extract' ? '原文提取要点 · 未经人工核准' : '适老简版 · 社区已核准'}}</text>
+            <button wx:if="{{noticeTextOpen && (brief.speech_token || pendingBriefUpdate) && (playScope !== 'brief' || playState === 'idle' || playState === 'error')}}" class="voice-action" bindtap="playBrief">{{initialQueueMode === 'current_arrangement' ? '听当前安排' : initialQueueMode === 'brief_recall' ? '听纠错说明' : initialQueueMode === 'changes' ? '听最新变化' : '听这份通知'}}</button>
+            
+            <text wx:if="{{playScope === 'brief' && playState === 'loading'}}" class="meta" role="status">正在准备语音……</text>
+            <text wx:if="{{playScope === 'brief' && playMessage}}" class="error copy" role="status">{{playMessage}}</text>
+            <block wx:if="{{briefPlayback && noticeTextOpen}}">
+              <text class="copy" selectable>{{briefPlayback.text}}</text>
+              <template wx:for="{{briefPlayback.citations}}" wx:for-item="reference" wx:key="paragraph" is="citationLink" data="{{citation: reference}}" />
+            </block>
+            <block wx:elif="{{noticeTextOpen}}">
+              <text wx:for="{{briefParagraphs}}" wx:key="index" class="brief-point copy" selectable>{{item}}</text>
+              <button wx:if="{{briefSources.length}}" class="text-action" bindtap="toggleBriefSources">{{briefSourcesOpen ? '收起原文依据' : '核对原文依据'}}</button>
+              <block wx:if="{{briefSourcesOpen}}">
+                <template wx:for="{{briefSources}}" wx:key="key" is="citationLink" data="{{citation: item, currentNoticeId: notice.id}}" />
+              </block>
+            </block>
+          </view>
+          <view wx:elif="{{brief}}" class="rule">
+            <text class="meta">{{brief.message || '暂时没有社区核准的适老简版。'}}</text>
+
+            <navigator wx:for="{{brief.corrections}}" wx:key="id" class="link" url="/pages/detail/index?id={{item.id}}">查看更正 · {{item.title}}</navigator>
+          </view>
+        </block>
+        </block>
+      </block>
+      </block>
+      <navigator wx:if="{{notice.parent_notice_id}}" class="link" url="/pages/detail/index?id={{notice.parent_notice_id}}{{standardMode ? '&standard=1' : ''}}">查看原公告</navigator>
+      <view wx:if="{{sourceMessage}}" id="source-status" class="error" role="status">{{sourceMessage}}</view>
+      <view wx:if="{{standardMode}}" id="original" class="subheading">公告原文</view>
+      <button wx:if="{{standardMode && !sourceOpen}}" class="secondary" bindtap="reload">重新读取原文</button>
+      <view wx:if="{{!standardMode && sourceOpen}}" id="original" class="subheading">通知原文</view>
+      <button wx:if="{{sourceOpen && !stale && answer && (answer.answer || answer.speech_token || answer.clarification_candidates.length || answer.citations.length)}}" class="text-action" bindtap="showAnswer">回到答复</button>
+      <block wx:if="{{sourceOpen}}">
+        <view wx:for="{{notice.paragraphs}}" wx:key="number" id="paragraph-{{item.number}}" class="source-point {{linkedPoint === item.number ? 'change-highlight' : ''}}">
+          <view wx:if="{{linkedPoint === item.number}}" class="subheading">第 {{item.number}} 段</view>
+          <text class="copy" selectable>{{item.text}}</text>
+        </view>
+      </block>
+      <view wx:if="{{standardMode && !sourceOnly && !stale}}" id="arrangements" class="rule standard-arrangements">
+        <text class="heading">当前办理安排</text>
+        <view wx:if="{{guideLoading}}" role="status">正在核对办理安排……</view>
+        <view wx:elif="{{guideError}}" class="error" role="status">{{guideError}}</view>
+        <block wx:elif="{{guideView}}">
+          <text wx:if="{{guideView.restricted}}" class="copy">{{guideView.message || '办理安排可能已有更正，请核对当前依据。'}}</text>
+          <view wx:for="{{guideView.points}}" wx:key="label" class="rule">
+            <text class="subheading">{{item.label}}</text><text class="copy">{{item.text}}</text>
+            <navigator wx:for="{{item.sources}}" wx:for-item="source" wx:key="url" class="link" url="{{source.url}}&standard=1">查看原文第 {{source.paragraph}} 段 ›</navigator>
+          </view>
+          <view wx:if="{{!guideView.restricted && guideView.buildings.length}}">
+            <text class="subheading">选择办理楼栋</text>
+            <button wx:for="{{guideView.buildings}}" wx:key="*this" class="secondary" data-building="{{item}}" bindtap="chooseGuideBuilding">{{item}}</button>
+          </view>
+          <text wx:if="{{!guideView.restricted && !guideView.points.length && !guideView.buildings.length}}" class="copy">请以上方公告原文为准。</text>
+        </block>
+      </view>
+      <button wx:if="{{standardMode && !sourceOnly && !stale}}" class="secondary" bindtap="openQuestions">问这件事</button>
+      <navigator wx:if="{{standardMode && !sourceOnly && !stale}}" class="link" url="/pages/family/index?id={{notice.parent_notice_id || notice.id}}">关注并转告家人 ›</navigator>
+      <block wx:for="{{stale ? notice.corrections : relatedCorrections}}" wx:key="id">
+        <navigator wx:if="{{item.id !== notice.id}}" class="link" url="/pages/detail/index?id={{item.id}}&version={{item.version}}&original=1{{standardMode ? '&standard=1' : ''}}">补充说明 · {{item.title}}</navigator>
+      </block>
+    </view>
+
+    <view wx:if="{{questionsOpen && (standardMode || !answerFocus)}}" class="panel" id="questions">
+      <text wx:if="{{askEntry}}" class="meta">{{notice.title}}</text>
+      <text class="heading">您想问什么？</text>
+      <view wx:if="{{stale}}" class="error" role="alert">公告已有更新。请重新读取公告。</view>
+      <button wx:if="{{stale}}" bindtap="reload">重新读取公告</button>
+      <block wx:if="{{!standardMode}}">
+      <view wx:if="{{showedConsent}}" class="consent">
+        <text class="copy">在您点“同意并录音”后，小程序会请求麦克风权限，录音最多 30 秒。点“结束并识别”或录满后，录音会上传到社区服务进行语音识别（如启用云端识别，将交给腾讯云处理），继续追问时，听清的问题会直接查询并朗读；听不清时请核对或修改识别结果后确认。请勿录入个人信息。</text>
+        <button class="secondary" bindtap="openPrivacy">打开微信隐私保护指引</button>
+        <button bindtap="acceptVoice">同意并录音</button>
+        <button class="secondary" bindtap="declineVoice">取消</button>
+      </view>
+      <view wx:elif="{{voiceState === 'idle'}}">
+        <button class="voice-action" disabled="{{asking || stale}}" bindtap="startVoice">按这里，说问题</button>
+        <button wx:if="{{voiceNeedsSettings}}" class="secondary" bindtap="openSettings">打开麦克风权限设置</button>
+      </view>
+      <view wx:else role="status">
+        <view wx:if="{{voiceState === 'authorizing'}}">正在请求授权……</view>
+        <view wx:elif="{{voiceState === 'starting'}}">正在打开麦克风……</view>
+        <view wx:elif="{{voiceState === 'recording'}}">{{voiceAutoEnd ? '请说，说完停一停就行。' : '正在录音，说完请点下方按钮（最多 30 秒）。'}}</view>
+        <view wx:elif="{{voiceState === 'stopping'}}">正在结束录音……</view>
+        <view wx:elif="{{voiceState === 'transcribing'}}">正在把录音转成文字……</view>
+        <button wx:if="{{voiceState === 'recording'}}" bindtap="stopRecording" class="{{voiceAutoEnd ? 'secondary' : ''}}">{{voiceAutoEnd ? '我说完了' : '结束并识别'}}</button>
+        <button class="secondary" bindtap="clearVoice">取消语音输入</button>
+      </view>
+      <view wx:if="{{voiceMessage}}" class="meta" role="status">{{voiceMessage}}</view>
+      <text class="meta">请勿说姓名、电话或门牌号。自动问答可能将问题和相关公告发送给 DeepSeek。</text>
+      <view wx:if="{{!standardMode && !voiceBuildings.length && (askEntry || questionsOpen)}}" class="task-links senior-questions">
+        <button disabled="{{asking || stale || voiceState !== 'idle'}}" class="secondary" data-intent="time" bindtap="askQuickQuestion">几点去？</button>
+        <button disabled="{{asking || stale || voiceState !== 'idle'}}" class="secondary" data-intent="place" bindtap="askQuickQuestion">去哪里？</button>
+        <button disabled="{{asking || stale || voiceState !== 'idle'}}" class="secondary" data-intent="materials" bindtap="askQuickQuestion">带什么？</button>
+      </view>
+      </block>
+      <button wx:if="{{!standardMode && !fromVoice && !voiceBuildings.length}}" class="text-action" bindtap="toggleTyping">{{typingOpen ? '收起打字' : '打字提问'}}</button>
+      <block wx:if="{{standardMode || typingOpen || fromVoice || voiceBuildings.length}}">
+      <view wx:if="{{clarifications.length}}">
+        <text class="subheading">常见问题</text>
+        <button wx:for="{{clarifications}}" wx:key="id" class="secondary common-question" data-index="{{index}}" bindtap="selectQuestion">
+          {{item.standard_question}}
+          <view wx:if="{{item.building || item.target_date}}" class="meta">{{item.building}} {{item.target_date}}</view>
+        </button>
+      </view>
+      <view wx:if="{{clarificationError}}" class="error" role="alert">{{clarificationError}}</view>
+      <button wx:if="{{clarificationError}}" class="secondary" bindtap="loadClarifications">重新读取公开澄清</button>
+      <text wx:if="{{standardMode}}" class="meta">请勿填写姓名、电话号码和门牌号。自动问答时，您的问题、所选楼栋和日期、公告相关段落可能发送给 DeepSeek。</text>
+      <button wx:if="{{standardMode}}" class="secondary" bindtap="requestContact">请家人或社区帮忙</button>
+      <button wx:if="{{answer.contact_phone}}" class="secondary" bindtap="callOffice">打电话问社区</button>
+      <view id="voice-review">
+      <label for="question-text">{{fromVoice ? '请核对识别文字' : '输入问题'}}</label>
+      <textarea id="question-text" class="field question" value="{{question}}" maxlength="500" bindinput="changeQuestion" focus="{{questionFocused}}" bindblur="blurQuestion"
+        placeholder="例如：活动在哪里举行？" />
+      <button wx:if="{{!standardMode && fromVoice && !voiceBuildings.length}}" bindtap="ask" disabled="{{stale || asking || voiceState !== 'idle'}}" loading="{{asking}}">{{asking ? '正在查询答复' : '确认提问并听答复'}}</button>
+      <button wx:if="{{!standardMode && fromVoice}}" class="secondary" disabled="{{asking || stale || voiceState !== 'idle'}}" bindtap="retryVoice">说错了，重说</button>
+      </view>
+      <view wx:if="{{voiceBuildings.length}}" class="rule" id="voice-building">
+        <text class="subheading">您问的是哪一栋？</text>
+        <text class="meta">点选本次要查的楼栋，也可以修改识别文字或重说。</text>
+        <button wx:for="{{voiceBuildings}}" wx:key="*this" class="secondary" data-building="{{item}}" bindtap="confirmVoiceBuilding">{{item}}</button>
+      </view>
+      </block>
+      <block wx:if="{{!voiceBuildings.length}}">
+        <button class="text-action" bindtap="toggleConditions">{{conditionsOpen ? '收起查询条件' : '选本次楼栋或办理日期'}}</button>
+        <view wx:if="{{building || date}}" class="meta">本次查询 · {{building || '楼栋不清楚'}} {{date}}</view>
+        <block wx:if="{{conditionsOpen}}">
+          <text class="subheading">您这次想查哪一栋？</text>
+          <view class="task-links">
+            <button wx:for="{{guideBuildings}}" wx:key="*this" class="secondary" data-building="{{item}}" bindtap="selectBuilding">{{item}}</button>
+            <button class="secondary" data-building="" bindtap="selectBuilding">不清楚</button>
+          </view>
+          <label wx:if="{{!guideBuildings.length}}" for="question-building">楼栋（选填）</label>
+          <input wx:if="{{!guideBuildings.length}}" id="question-building" class="field" value="{{building}}" maxlength="40" bindinput="changeBuilding" placeholder="例如：3号楼" />
+          <text>办理日期（选填）</text>
+          <picker mode="date" value="{{date}}" bindchange="changeDate">
+            <view class="field">{{date || '选择办理日期'}}</view>
+          </picker>
+          <button wx:if="{{date}}" class="text-action" bindtap="clearDate">清空办理日期</button>
+        </block>
+        <block wx:if="{{standardMode || (typingOpen && !fromVoice)}}">
+        <button bindtap="ask" disabled="{{stale || asking || voiceState !== 'idle'}}" loading="{{asking}}">{{asking ? '正在查询答复' : !standardMode ? '确认提问并听答复' : '查询答复'}}</button>
+        </block>
+      </block>
+      <button wx:if="{{!standardMode}}" class="secondary" bindtap="requestContact">请家人或社区帮忙</button>
+      <button wx:if="{{hasAccount}}" class="text-action" bindtap="openQuestionHistory">我的问答记录</button>
+      <view id="question-result">
+        <view wx:if="{{questionMessage && (stale || !answer.speech_token || answer.answer)}}" class="error" role="status">{{questionMessage}}</view>
+        <button wx:if="{{canSeekHelp && answer && !(answer.answer || answer.speech_token || answer.clarification_candidates.length || answer.citations.length) && !helpPreview && !helpReceipt && !stale}}" class="text-action" bindtap="requestContact">请家人或社区帮忙</button>
+        <button wx:if="{{canSeekHelp && answer && !answer.personal_status && !(answer.answer || answer.speech_token || answer.clarification_candidates.length || answer.citations.length) && !stale}}" class="secondary" bindtap="requestRuleHelp">请社区核实办理规则</button>
+        <button wx:for="{{answer.status === 'select_building' ? answer.buildings : []}}" wx:key="*this" class="secondary" data-building="{{item}}" bindtap="selectBuilding">选择 {{item}}</button>
+      </view>
+    </view>
+
+    <view id="notice-answer" wx:if="{{!stale && answer && (answer.answer || answer.speech_token || answer.clarification_candidates.length || answer.citations.length)}}" class="panel">
+      <text class="heading">{{answer.clarificationUnavailable ? '先前的答复' : answer.basis === 'staff_clarification' ? '社区正式补充说明' : '公告问答'}}</text>
+      <text wx:if="{{answer.clarificationUnavailable}}" class="copy">先前答复的正式说明当前未能核实。请重新询问，核对当前办理安排。</text>
+      <text wx:elif="{{answer.answer && (standardMode || answerTextOpen || !answer.speech_token)}}" class="copy" selectable>{{answer.answer}}</text>
+      <text wx:elif="{{answer.speech_token && (standardMode || answerTextOpen)}}" class="copy" selectable>{{answer.message || questionMessage}}</text>
+      <view wx:if="{{(standardMode || answerTextOpen) && answer.answer && answer.target_date && !answer.clarificationUnavailable}}" class="meta">查询日期 {{answer.target_date}}</view>
+      <view wx:if="{{answer.clarification && !answer.clarificationUnavailable}}" class="meta">适用条件 · {{answer.clarification.building || '不限楼栋'}} · {{answer.clarification.target_date || '不限办理日期'}}<text wx:if="{{answer.clarification.expires_on}}"> · 有效至 {{answer.clarification.expires_on}}</text></view>
+      <button wx:if="{{answer.clarification}}" class="secondary" bindtap="openClarification">查看正式补充说明</button>
+      <view wx:for="{{answer.clarification_candidates}}" wx:key="id" class="rule">
+        <text class="subheading">{{item.title}}</text>
+        <text class="copy" selectable>{{item.answer}}</text>
+        <view class="meta">适用条件 · {{item.building || '不限楼栋'}} · {{item.target_date || '不限办理日期'}}</view>
+      </view>
+      <button wx:if="{{!standardMode && answer.speech_token && (playScope !== 'answer' || playState === 'idle' || playState === 'error')}}" class="voice-action" bindtap="playAnswer">再听一遍</button>
+      <button wx:if="{{playScope === 'answer' && (playState === 'playing' || playState === 'loading')}}" class="secondary" bindtap="stopAnswer">停止播放</button>
+      <view wx:if="{{playScope === 'answer' && playState === 'loading'}}" role="status">正在准备语音……</view>
+      <view wx:if="{{playScope === 'answer' && playMessage}}" class="error" role="status">{{playMessage}}</view>
+      <button class="secondary followup-action" bindtap="followUp">继续追问</button>
+      <button wx:if="{{!standardMode && answer.speech_token && !answer.clarificationUnavailable}}" class="text-action" bindtap="toggleAnswerText">{{answerTextOpen ? '收起文字' : '看回答文字'}}</button>
+      <button wx:if="{{!standardMode && answer.citations.length && !answer.clarificationUnavailable}}" class="text-action" bindtap="toggleAnswerSources">{{answerSourcesOpen ? '收起原文依据' : '核对通知原文'}}</button>
+      <block wx:if="{{standardMode || answerSourcesOpen}}">
+      <view wx:if="{{(standardMode || answer.citations.length > 1) && answer.citations.length && !answer.clarificationUnavailable}}" class="subheading">{{answer.basis === 'staff_clarification' ? '原通知背景' : '原文出处'}}</view>
+      <template wx:for="{{answer.clarificationUnavailable ? [] : answer.citations}}" wx:key="paragraph" is="citationLink" data="{{citation: item, currentNoticeId: notice.id}}" />
+      </block>
+      <button wx:if="{{canSeekHelp && !helpPreview && !helpReceipt}}" class="text-action" bindtap="requestContact">请家人或社区帮忙</button>
+      <button wx:if="{{canSeekHelp && !answer.personal_status}}" class="secondary" bindtap="requestRuleHelp">请社区核实办理规则</button>
+    </view>
+
+    <view id="formal-clarification" wx:if="{{!stale && (formalClarification || formalClarificationError)}}" class="panel">
+      <text class="heading">正式补充说明原文</text>
+      <view wx:if="{{formalClarificationError}}" class="error" role="status">{{formalClarificationError}}</view>
+      <button wx:if="{{formalClarificationError}}" class="secondary" bindtap="openClarification">重试核对</button>
+      <block wx:if="{{formalClarification}}">
+        <text class="subheading">{{formalClarification.title}}</text>
+        <text class="copy" selectable>{{formalClarification.answer}}</text>
+        <view class="meta">对应通知第 {{formalClarification.version}} 版 · {{formalClarification.building || '不限楼栋'}} · {{formalClarification.target_date || '不限办理日期'}}</view>
+      </block>
+      <button class="secondary" bindtap="showAnswer">回到答复</button>
+      <block wx:if="{{formalClarification}}">
+        <text wx:if="{{formalClarification.citations.length}}" class="subheading">原通知背景</text>
+        <template wx:for="{{formalClarification.citations}}" wx:key="paragraph" is="citationLink" data="{{citation: item, currentNoticeId: notice.id}}" />
+      </block>
+    </view>
+
+    <view wx:if="{{helpPreview || helpReceipt}}" class="panel" id="community-help">
+      <text class="heading">请社区核实</text>
+      <block wx:if="{{helpPreview}}">
+        <text class="copy">请检查预览并删除姓名、电话、门牌号等个人信息。自动隐藏只能识别部分写法。</text>
+        <view wx:if="{{helpPreview.building || helpPreview.target_date}}" class="meta">所问安排 · {{helpPreview.building}} {{helpPreview.target_date}}</view>
+        <label for="help-question">要交给社区的问题</label>
+        <textarea id="help-question" class="field question" value="{{helpPreview.question}}" maxlength="500" bindinput="editHelp" disabled="{{helpBusy || stale}}" />
+        <checkbox-group bindchange="confirmHelp">
+          <label class="confirmation"><checkbox color="#205F78" value="reviewed" checked="{{helpConfirmed}}" disabled="{{helpBusy || stale}}"/>我已确认预览中没有个人信息</label>
+        </checkbox-group>
+        <button bindtap="submitHelp" disabled="{{helpBusy || stale || !helpConfirmed}}" loading="{{helpBusy}}">提交给社区</button>
+        <button class="secondary" bindtap="cancelHelp" disabled="{{helpBusy}}">取消预览</button>
+      </block>
+      <view wx:if="{{helpReceipt}}" role="status">社区已收件，回执编号 {{helpReceipt.id}}。可在本事项查看社区公开澄清。</view>
+      <view wx:if="{{helpError}}" class="error" role="alert">{{helpError}}</view>
+    </view>
+
+    <view wx:if="{{!standardMode && !sourceOnly && !stale}}" class="senior-detail-footer">
+      <button wx:if="{{askEntry}}" class="text-action return-to-notice" bindtap="returnToNotice">听通知</button>
+      <button wx:if="{{askEntry}}" class="text-action" bindtap="showOriginal">看通知原文</button>
+      <navigator class="link" url="/pages/detail/index?id={{notice.id}}&standard=1&arrangements=1">查看完整办理安排</navigator>
+    </view>
+    <view wx:if="{{textFaq.length && (standardMode || noticeTextOpen)}}" class="panel">
+      <text class="heading">本通知的常见问答</text>
+      <view wx:for="{{textFaq}}" wx:key="id" class="rule"><text class="subheading">{{item.question}}</text><text class="copy">{{item.answer}}</text></view>
+    </view>
+    <view wx:if="{{clarifications.length && (standardMode || noticeTextOpen)}}" class="panel">
+      <text class="heading">社区公开澄清</text>
+      <view wx:for="{{clarifications}}" wx:key="id" id="clarification-{{item.id}}" class="rule">
+        <text class="subheading">{{item.title}}</text>
+        <text class="copy" selectable>{{item.answer}}</text>
+        <view class="meta">适用条件 · {{item.building || '不限楼栋'}} · {{item.target_date || '不限办理日期'}}<text wx:if="{{item.expires_on}}"> · 有效至 {{item.expires_on}}</text></view>
+        <template wx:for="{{item.citations}}" wx:for-item="reference" wx:key="paragraph" is="citation" data="{{citation: reference}}" />
+      </view>
+    </view>
+  </block>
+</view>
+
+<template name="citation">
+  <view class="rule">
+    <text class="copy" selectable>{{citation.text}}</text>
+    <button class="secondary" data-id="{{citation.notice_id}}" data-version="{{citation.version}}" data-paragraph="{{citation.paragraph}}" bindtap="openCitation">《{{citation.title}}》第 {{citation.paragraph}} 段 · 第 {{citation.version}} 版</button>
+  </view>
+</template>
+
+<template name="citationLink">
+  <button class="text-action citation-link" data-id="{{citation.notice_id}}" data-version="{{citation.version}}" data-paragraph="{{citation.paragraph}}" bindtap="openCitation">{{currentNoticeId === citation.notice_id ? '查看原文' : '《' + citation.title + '》'}}第 {{citation.paragraph}} 段 · 第 {{citation.version}} 版 ›</button>
+</template>

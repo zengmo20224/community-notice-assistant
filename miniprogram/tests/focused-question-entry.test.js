@@ -1,0 +1,10 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {readFileSync} = require('node:fs')
+const {join} = require('node:path')
+const markup = readFileSync(join(__dirname,'../pages/detail/index.wxml'),'utf8')
+test('从长辈首页追问可立刻点材料，不需要先试录音', () => {
+  assert.match(markup, /wx:if="{{!askEntry \|\| sourceOpen \|\| sourceMessage \|\| guideIntent !== 'overview'}}"[^>]*id="announcement"/)
+  assert.match(markup, /!standardMode && !voiceBuildings.length && \(askEntry \|\| questionsOpen\)[^>]*class="task-links[^>]*>[\s\S]{1,1000}data-intent="materials"/)
+  assert.ok(markup.indexOf('class="task-links senior-questions"') < markup.indexOf('wx:if="{{clarifications.length}}"'))
+})

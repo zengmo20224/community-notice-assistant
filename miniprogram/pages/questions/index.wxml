@@ -1,0 +1,29 @@
+<view class="main">
+  <text class="title">我的问答记录</text>
+  <text wx:if="{{busy}}" class="meta" role="status">正在读取问答记录……</text>
+  <block wx:elif="{{error}}">
+    <text class="error" role="alert">{{error}}</text>
+    <button class="secondary" bindtap="onShow">重新读取</button>
+  </block>
+  <text wx:elif="{{!rows.length}}" class="meta">还没有问答记录。</text>
+  <view wx:for="{{rows}}" wx:key="id" class="panel history-card">
+    <text class="meta">{{item.title}} · 第 {{item.version}} 版</text>
+    <text class="heading">{{item.question}}</text>
+    <block wx:if="{{item.clarification}}">
+      <text class="copy {{item.clarification_status === 'withdrawn' ? 'error' : 'notice-warning'}}">{{item.statusText}}</text>
+      <block wx:if="{{item.separateAnswer}}">
+        <text class="subheading">当时的答复</text>
+        <text class="copy" selectable>{{item.separateAnswer}}</text>
+      </block>
+      <text class="subheading">当时的正式补充说明原文 · {{item.clarification.title}}</text>
+      <text class="copy" selectable>{{item.clarification.answer}}</text>
+      <text wx:if="{{item.background_citations.length}}" class="subheading">原通知背景</text>
+      <text wx:for="{{item.background_citations}}" wx:for-item="reference" wx:key="paragraph" class="copy" selectable>{{reference.text}}</text>
+    </block>
+    <block wx:else>
+      <text class="subheading">当时的答复</text>
+      <text class="copy" selectable>{{item.answer}}</text>
+    </block>
+    <button class="secondary" data-index="{{index}}" bindtap="openRecord">{{item.clarification ? '查看正式补充说明' : '查看当前公告'}}</button>
+  </view>
+</view>

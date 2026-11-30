@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="help-card">
+    <text class="heading">请人帮我看看</text>
+    <text wx:if="{{options}}" class="subject">{{options.title}}</text>
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button wx:if="{{!signedIn}}" bindtap="login">登录社区账号</button>
+    <block wx:elif="{{options}}">
+      <text wx:if="{{sentTo}}" class="success">已发送给{{sentTo}}。</text>
+      <text wx:if="{{familySent && !staffSent && (!personalStatus || !examSent)}}">如果仍需要社区协助，可以再发给社区工作人员。</text>
+      <button wx:if="{{options.family.id && !familySent}}" bindtap="choose" disabled="{{busy}}" data-target="family"
+        class="{{recipient === 'family' ? 'selected' : ''}}">发给常用联系人 · {{options.family.name}}</button>
+      <text wx:elif="{{!options.family.id}}">当前没有已确认的常用联系人。</text>
+      <button wx:if="{{!staffSent && (!personalStatus || communityTarget === 'staff')}}" bindtap="choose" disabled="{{busy}}" data-target="staff"
+        class="{{recipient === 'staff' ? 'selected' : ''}}">发给社区工作人员</button>
+      <button wx:if="{{options.examRegistrationAvailable && !examSent && (!personalStatus || communityTarget === 'exam_registration')}}" bindtap="choose" disabled="{{busy}}" data-target="exam_registration"
+        class="{{recipient === 'exam_registration' ? 'selected' : ''}}">请社区核实体检报名</button>
+      <button wx:if="{{!personalStatus && options.noticeRuleAvailable && !ruleSent}}" bindtap="choose" disabled="{{busy}}" data-target="notice_rule"
+        class="{{recipient === 'notice_rule' ? 'selected' : ''}}">请社区核实办理规则</button>
+      <block wx:if="{{recipient === 'notice_rule'}}">
+        <text>请填写其他居民也可能遇到的办理问题。工作人员可合并同规则求助，并通过站内消息回复您。</text>
+        <textarea bindinput="edit" value="{{question}}" maxlength="500" disabled="{{busy}}" aria-label="通用办理问题" />
+        <checkbox-group bindchange="confirmRule">
+          <label><checkbox color="#205F78" value="rule" checked="{{ruleConfirmed}}" disabled="{{busy}}"/>我确认这是通用办理规则，且没有个人信息</label>
+        </checkbox-group>
+        <button class="selected" bindtap="send" disabled="{{busy || !ruleConfirmed || !question}}">确认发送</button>
+      </block>
+      <block wx:elif="{{recipient === 'exam_registration'}}">
+        <text>我报名成功了吗？社区工作人员会核实，答复只发给您本人。</text>
+        <button class="selected" bindtap="send" disabled="{{busy}}">确认发送</button>
+      </block>
+      <block wx:elif="{{recipient}}">
+        <text>本次发送给{{recipient === 'family' ? options.family.name : '社区工作人员'}}，会附上这条公告。</text>
+        <checkbox-group bindchange="include">
+          <label><checkbox color="#205F78" value="question" checked="{{included}}" disabled="{{busy}}"/>附上我的问题</label>
+        </checkbox-group>
+        <textarea wx:if="{{included}}" bindinput="edit" value="{{question}}" maxlength="500"
+          disabled="{{busy}}" placeholder="写下想问的内容，请勿填写身份证号、门牌等个人信息" />
+        <block wx:if="{{recipient === 'staff'}}">
+          <checkbox-group wx:if="{{options.callbackAvailable}}" bindchange="consent">
+            <label><checkbox color="#205F78" value="callback" checked="{{callback}}" disabled="{{busy}}"/>允许接单工作人员查看我的资料电话并回电</label>
+          </checkbox-group>
+          <navigator wx:else url="/pages/contacts/index">填写回电电话（也可以直接发送，等待站内答复）</navigator>
+        </block>
+        <button class="selected" bindtap="send" disabled="{{busy}}">确认发送</button>
+      </block>
+      <button wx:if="{{error}}" bindtap="refresh" disabled="{{busy}}">刷新接收人</button>
+    </block>
+    <button wx:elif="{{!busy}}" bindtap="refresh">重新加载</button>
+    <navigator url="/pages/inbox/inbox">查看我的求助与答复</navigator>
+  </view>
+</view>
+
+

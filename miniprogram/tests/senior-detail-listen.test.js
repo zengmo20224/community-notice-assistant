@@ -1,0 +1,13 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs')
+const {join}=require('node:path')
+const markup=readFileSync(join(__dirname,'../pages/detail/index.wxml'),'utf8')
+const page=readFileSync(join(__dirname,'../pages/detail/index.js'),'utf8')
+test('senior notice and questions default to listening with explicit reading controls',()=>{
+  assert.match(markup,/bindtap="playNotice"/)
+  assert.match(markup,/bindtap="toggleNoticeText"/)
+  assert.match(markup,/standardMode \|\| typingOpen \|\| fromVoice \|\| voiceBuildings.length/)
+  assert.match(page,/const autoRead = !standardMode/)
+  assert.match(page,/questionFocused: this.data.standardMode/)
+})

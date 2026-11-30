@@ -1,0 +1,56 @@
+.community .notice-detail .article-heading h1 {
+  font-family: var(--serif, "Songti SC", SimSun, serif);
+  font-weight: 800;
+}
+
+.community .notice-detail {
+  width: min(100%, 58rem);
+  margin-inline: auto;
+}
+.community .notice-detail .article { gap: 1.2rem; }
+.community .notice-detail .article-heading { gap: 0.8rem; padding-block: 1.35rem 0.85rem; }
+.community .notice-detail .article-heading h1 { max-width: 26em; font-size: clamp(1.85em, 4.8vw, 3.2em); text-wrap: pretty; }
+.community .notice-detail .article-meta { justify-content: start; column-gap: 1.1rem; row-gap: 0.25rem; font-size: 0.87em; }
+.community .resident-article-category:not(.correction-text) { color: var(--blue); }
+.community .resident-article-category {
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.community .notice-detail .article-actions {
+  padding: 0.9rem;
+  background: var(--blue-wash);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  align-items: start;
+}
+.community .notice-detail .article-actions .resident-brief-action:not(:has([data-playable])) { display: none; }
+.community .notice-detail .article-actions .resident-brief-action { min-inline-size: min(8.5rem, 100%); }
+.community .notice-detail .article-actions .resident-brief-action button,
+.community .notice-detail .article-actions .resident-listen-action {
+  background: var(--blue);
+  color: var(--white);
+}
+.community .notice-detail .article-actions .resident-brief-action button { width: 100%; }
+.community .notice-detail .article-actions .resident-brief-action button:hover,
+.community .notice-detail .article-actions .resident-listen-action:hover:not(:disabled) { background: var(--blue-hover); }
+.community .notice-detail .article-actions :is(.resident-listen-action, .resident-question-action, .resident-brief-action button) { min-height: 50px; }
+.community .notice-detail .article-actions .resident-question-action { border-color: var(--blue); }
+.community .notice-detail .article-actions > .secondary:not(.resident-question-action),
+.community .notice-detail .article-actions:has([data-playable]) .resident-listen-action {
+  border-color: transparent;
+  background: transparent;
+  color: var(--blue);
+}
+.community .notice-detail .article-actions > .secondary:not(.resident-question-action):hover,
+.community .notice-detail .article-actions:has([data-playable]) .resident-listen-action:hover:not(:disabled) { background: var(--white); }
+.community .notice-detail .senior-brief { border-inline-start: 4px solid var(--blue); }
+.community .notice-detail [id$="-heading"],
+.community .notice-detail .paragraphs [id] { scroll-margin-block-start: 5rem; }
+
+@media (max-width: 660px) {
+  .community .notice-detail .article-heading { padding-block-start: 0.85rem; }
+}
+
+@media (min-width: 361px) and (max-width: 660px) {
+  .community .notice-detail .article-actions .resident-listen-action { grid-column: auto; }
+}

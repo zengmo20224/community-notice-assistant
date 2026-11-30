@@ -1,0 +1,60 @@
+<view class="main">
+  <text class="title">家庭关注</text>
+  <text wx:if="{{error}}" class="error copy" role="alert">{{error}}</text>
+  <text wx:if="{{message}}" class="copy" role="status">{{message}}</text>
+  <form wx:if="{{!signedIn}}" class="panel" bindsubmit="login">
+    <text class="subheading">登录现有居民账号</text>
+    <input class="field" name="username" placeholder="账号或邮箱" maxlength="120" aria-label="账号或邮箱" />
+    <input class="field" name="password" placeholder="密码" password maxlength="128" aria-label="密码" />
+    <button form-type="submit" disabled="{{busy}}">登录</button>
+    <navigator class="link" url="/pages/account/index?back=1">微信登录或注册居民账号 ›</navigator>
+  </form>
+  <block wx:else>
+    <navigator class="panel link" url="/pages/contacts/index">家庭联系人和通知推荐 ›</navigator>
+    <view class="panel">
+      <text class="subheading">关注事项与楼栋</text>
+      <picker range="{{notices}}" range-key="title" value="{{noticeIndex}}" bindchange="changeNotice" disabled="{{busy || notices.length < 2}}">
+        <view class="field">{{notices[noticeIndex].title}} ›</view>
+      </picker>
+      <picker wx:if="{{buildings.length > 1}}" range="{{buildings}}" value="{{buildingIndex}}" bindchange="changeBuilding" disabled="{{busy || buildings.length < 2}}">
+        <view class="field">{{buildingIndex ? buildings[buildingIndex] : '选择楼栋'}} ›</view>
+      </picker>
+      <input wx:if="{{noticeIndex}}" class="field" type="number" maxlength="4" value="{{typedBuilding}}" bindinput="inputBuilding" placeholder="输入家人所在楼号，例如 3" aria-label="家人所在楼号" />
+      <button bindtap="follow" disabled="{{busy || !noticeIndex || (!buildingIndex && !typedBuilding)}}">关注此事项</button>
+      <navigator wx:if="{{noticeIndex}}" class="link" url="/pages/contacts/index?noticeId={{notices[noticeIndex].id}}">推荐这条通知给长辈 ›</navigator>
+    </view>
+    <view class="row">
+      <button class="secondary" bindtap="refresh" disabled="{{busy}}">刷新安排</button>
+      <button class="secondary" bindtap="logout" disabled="{{busy}}">退出登录</button>
+    </view>
+    <view wx:if="{{!busy && !entries.length}}" class="panel">还没有关注事项。</view>
+    <view wx:for="{{entries}}" wx:key="key" class="panel">
+      <text class="subheading">{{item.title}}</text>
+      <text class="copy">{{item.building}} · {{item.label}}</text>
+      <text wx:if="{{item.availability === 'withdrawn'}}" class="copy error">原通知已撤下，请转告家人先向社区核实。</text>
+      <block wx:else>
+        <navigator class="link" url="/pages/detail/index?id={{item.noticeId}}">查阅正式通知 ›</navigator>
+        <text wx:if="{{item.current.unscoped_text_review}}" class="copy error">有文字更正未标明楼栋，请先核对正式通知。</text>
+        <text wx:if="{{item.current.schedule_restricted}}" class="copy notice-warning">办理时间和地点请以正式办理状态为准。</text>
+        <text wx:if="{{item.current.status !== 'matched'}}" class="copy notice-warning">当前安排有未确认内容，请查看正式通知。</text>
+        <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="field">
+          <text class="copy">{{row.label}} {{row.value}}</text>
+          <navigator class="link" url="/pages/detail/index?id={{row.citation.notice_id}}&version={{row.citation.version}}&paragraph={{row.citation.paragraph}}&original=1">原文第 {{row.citation.paragraph}} 段 ›</navigator>
+        </view>
+        <view wx:for="{{item.upcoming}}" wx:for-item="stage" wx:key="date">
+          <text class="subheading">{{stage.date}} 起的安排</text>
+          <text wx:if="{{stage.schedule_restricted}}" class="copy notice-warning">办理时间和地点请以正式办理状态为准。</text>
+          <text wx:if="{{stage.conflicts.length}}" class="copy notice-warning">有待核实的安排，请查看正式通知。</text>
+          <text wx:for="{{stage.rows}}" wx:for-item="row" wx:key="field" class="copy">{{row.label}} {{row.value}}</text>
+        </view>
+        <view wx:for="{{item.serviceStatuses}}" wx:for-item="service" wx:key="item">
+          <text class="copy">{{service.item}} {{service.label}} {{service.rescheduled_to}}</text>
+          <navigator wx:if="{{service.citation}}" class="link" url="/pages/detail/index?id={{service.citation.notice_id}}&version={{service.citation.version}}&paragraph={{service.citation.paragraph}}&original=1">状态出处 ›</navigator>
+          <text wx:for="{{service.upcoming}}" wx:for-item="next" wx:key="effective_from" class="copy">{{next.effective_from}} 起 {{next.label}} {{next.rescheduled_to}}</text>
+        </view>
+      </block>
+      <button wx:if="{{item.status !== 'relayed'}}" bindtap="relay" data-index="{{index}}" disabled="{{busy}}">已转告家人</button>
+      <button class="secondary" bindtap="remove" data-index="{{index}}" disabled="{{busy}}">取消关注</button>
+    </view>
+  </block>
+</view>

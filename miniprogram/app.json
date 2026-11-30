@@ -1,0 +1,15 @@
+{
+  "pages": ["pages/entry/index", "pages/home/index", "pages/notices/index", "pages/detail/index", "pages/community/index", "pages/family/index", "pages/help/help", "pages/inbox/inbox", "pages/account/index", "pages/contacts/index", "pages/questions/index"],
+  "window": {
+    "navigationBarTitleText": "社区公告助手",
+    "navigationBarBackgroundColor": "#F7F8F5",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F8F5",
+    "backgroundTextStyle": "dark"
+  },
+  "__usePrivacyCheck__": true,
+  "style": "v2"
+}
+
+
+

@@ -1,0 +1,177 @@
+.bulletin-index {
+  --bulletin-ink: var(--ink);
+  --bulletin-muted: var(--muted);
+  --bulletin-rule: var(--border);
+  --bulletin-accent: var(--blue);
+  max-width: 1112px;
+  margin-inline: auto;
+  color: var(--bulletin-ink);
+}
+
+.bulletin-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65em 2em;
+  margin-block-end: 1.1em;
+}
+
+.community .bulletin-heading h1 {
+  font-family: var(--serif);
+  font-size: 2.15em;
+  font-weight: 750;
+}
+
+.community .bulletin-heading .search-field {
+  background: var(--white);
+  border-color: var(--control-line-color);
+  border-radius: .2em;
+  width: min(100%, 18em);
+}
+
+.bulletin-heading .search-field input { min-width: 0; }
+
+.bulletin-controls,
+.bulletin-results-bar,
+.bulletin-result-tools,
+.bulletin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25em 1em;
+}
+
+.bulletin-controls {
+  justify-content: space-between;
+  border-block-end: 1px solid var(--bulletin-rule);
+}
+
+.bulletin-tabs button,
+.bulletin-utility {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 44px;
+  padding: .25em .15em;
+  background: transparent;
+  border: 0;
+}
+
+.bulletin-tabs button {
+  position: relative;
+  color: var(--bulletin-muted);
+  font-weight: 650;
+}
+
+.bulletin-tabs button[aria-pressed="true"] { color: var(--bulletin-accent); }
+
+.bulletin-tabs button[aria-pressed="true"]::after {
+  position: absolute;
+  content: '';
+  inset: auto 0 -1px;
+  height: 3px;
+  background: currentColor;
+}
+
+.bulletin-utility:hover:not(:disabled),
+.bulletin-tabs button:hover {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.community .bulletin-family .family-settings {
+  border-block-start: 0;
+  padding-block: .9em;
+  border-block-end: 1px solid var(--bulletin-rule);
+}
+
+.bulletin-family [role="status"] { padding-block-start: .5em; }
+
+.bulletin-results-bar {
+  justify-content: space-between;
+  gap: 0 1em;
+  padding-block: .15em;
+}
+
+.bulletin-result-tools { margin-inline-start: auto; justify-content: flex-end; }
+
+.community .bulletin-index .bulletin-unread-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: .42em;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.community .bulletin-index .bulletin-unread-filter input { accent-color: var(--bulletin-accent); }
+
+.bulletin-count,
+.bulletin-date,
+.bulletin-meta {
+  color: var(--bulletin-muted);
+  font-size: .88em;
+}
+
+.bulletin-list {
+  border-block-start: 2px solid var(--bulletin-ink);
+  list-style: none;
+}
+
+.bulletin-row {
+  display: grid;
+  grid-template-columns: minmax(8.3em, 11em) minmax(0, 1fr);
+  gap: .6em clamp(.75em, 3vw, 2.1em);
+  align-items: start;
+  padding-block: 1em;
+  border-block-end: 1px solid var(--bulletin-rule);
+}
+
+.bulletin-date {
+  display: grid;
+  gap: .12em;
+  overflow-wrap: anywhere;
+}
+
+.bulletin-date > span { color: var(--bulletin-ink); font-weight: 650; }
+
+.community .bulletin-copy h2 { font-size: 1.15em; }
+
+.community .bulletin-title {
+  color: var(--bulletin-ink);
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: var(--bulletin-rule);
+  text-decoration-thickness: 1px;
+}
+
+.community .bulletin-title:hover,
+.community .bulletin-title:focus-visible { color: var(--bulletin-accent); text-decoration-color: currentColor; }
+
+.bulletin-meta { display: flex; flex-wrap: wrap; gap: .15em .8em; margin-block-start: .38em; overflow-wrap: anywhere; }
+.bulletin-mark { font-weight: 650; }
+.bulletin-mark.correction-tag { color: var(--correction-color); background: var(--correction-background); }
+
+.community .bulletin-results .empty {
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--bulletin-rule);
+  border-radius: 0;
+  margin: 0;
+  padding: 1em 0;
+  text-align: start;
+}
+
+.bulletin-results .empty button { margin-block-start: .55em; }
+
+@media (max-width: 760px) {
+  .bulletin-row { grid-template-columns: minmax(0, 1fr); }
+  .bulletin-date { display: flex; flex-wrap: wrap; gap: .12em .75em; }
+}
+
+@media (max-width: 450px) {
+  .community .bulletin-heading h1 { font-size: 1.8em; }
+  .community .bulletin-heading .search-field { width: 100%; }
+  .bulletin-row { padding-block: .8em; gap: .4em; }
+  .bulletin-controls, .bulletin-tabs { gap: 0 .6em; }
+}

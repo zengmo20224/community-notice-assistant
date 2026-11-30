@@ -1,0 +1,35 @@
+<view class="page">
+  <view class="help-card">
+    <text class="heading">我的求助与答复</text>
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button wx:if="{{!signedIn}}" bindtap="login">登录社区账号</button>
+    <button wx:else bindtap="refresh" disabled="{{busy}}">刷新消息</button>
+    <text wx:if="{{signedIn && loaded && !entries.length}}">暂时没有求助或答复。</text>
+    <text wx:if="{{voice}}">{{voice}}</text>
+  </view>
+  <block wx:if="{{signedIn}}">
+    <view wx:for="{{entries}}" wx:key="id" class="help-card">
+      <text class="subject">{{item.notice_title}}</text>
+      <text wx:if="{{item.direction === 'received'}}">家人请求你帮忙看看{{item.read_at ? '' : ' · 未读'}}</text>
+      <text wx:elif="{{item.recipient === 'family'}}">发给家属 {{item.family_name}} · {{item.label}}</text>
+      <text wx:else>发给社区工作人员 · {{item.label}}{{item.unread ? ' · 有新答复' : ''}}</text>
+      <text wx:if="{{item.question}}" class="body">{{item.question}}</text>
+      <text wx:if="{{item.contacted_at}}">社区已记录回电联系。</text>
+      <text wx:if="{{item.reply && (item.purpose !== 'exam_registration' || expandedReply === item.id)}}" class="body">社区答复：{{item.reply}}</text>
+      <text wx:if="{{item.purpose === 'exam_registration' && item.heard_at}}">已听完社区回复</text>
+      <button wx:if="{{item.unread}}" data-id="{{item.id}}" bindtap="read" disabled="{{busy}}">标为已读</button>
+      <block wx:if="{{item.reply}}">
+        <button wx:if="{{item.purpose === 'exam_registration'}}" bindtap="toggleReply" data-id="{{item.id}}">{{expandedReply === item.id ? '收起文字回复' : '查看文字回复'}}</button>
+        <text>点击朗读后，朗读文字会交给腾讯云转成语音。</text>
+        <button wx:if="{{playing === item.id}}" bindtap="stop">停止朗读</button>
+        <button wx:else class="primary" bindtap="play" data-id="{{item.id}}">听社区回复</button>
+      </block>
+      <button wx:if="{{item.recipient === 'family' && item.direction === 'sent'}}" data-id="{{item.id}}"
+        bindtap="seekStaff">仍需帮助，找社区</button>
+      <navigator url="/pages/detail/index?id={{item.notice_id}}">查看相关公告</navigator>
+    </view>
+  </block>
+</view>
+
+
+

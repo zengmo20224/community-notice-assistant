@@ -1,0 +1,72 @@
+<view class="main {{seniorList ? 'senior-notice-list' : 'standard-home'}}">
+  <view class="standard-header">
+    <text class="meta">社区服务 · {{seniorList ? '长辈版' : '标准版'}}</text>
+    <button class="secondary switch-edition" bindtap="enterSenior">{{seniorList ? '返回长辈首页' : '进入长辈版'}}</button>
+  </view>
+  <text class="title">{{seniorList ? (askList ? '想问哪一条？' : '想听哪一条？') : '社区通知'}}</text>
+
+  <block wx:if="{{!seniorList}}">
+  <view class="bulletin-search"><text aria-hidden="true">⌕</text><input value="{{search}}" placeholder="搜索社区通知" bindinput="changeSearch" /></view>
+  <view class="bulletin-controls"><view class="standard-tabs">
+    <button class="{{tab === 'all' ? 'bulletin-tab-active' : ''}}" data-tab="all" bindtap="changeTab">全部通知</button>
+    <button class="{{tab === 'matched' ? 'bulletin-tab-active' : ''}}" data-tab="matched" bindtap="changeTab">家庭关注</button>
+  </view>
+  <button class="text-action bulletin-utility" bindtap="toggleSettings">{{settings ? '收起关注设置' : '关注设置'}}</button></view>
+  <view wx:if="{{settings}}" class="panel">
+    <text class="subheading">家中是否有老人</text>
+    <picker range="{{householdOptions}}" value="{{householdIndex}}" bindchange="chooseHousehold">
+      <view class="field">{{householdOptions[householdIndex]}} ›</view>
+    </picker>
+    <view class="preference-row">
+      <text>关注长者健康通知</text>
+      <switch checked="{{preferences.seniorHealth}}" bindchange="changeHealth" color="#205F78" />
+    </view>
+    <text class="meta">关注设置保存在本机，可随时更改。</text>
+    <view wx:if="{{preferenceError}}" role="alert" class="error">{{preferenceError}}</view>
+  </view>
+  <view class="bulletin-results-bar"><text wx:if="{{!loading && !error}}" class="meta">共 {{other.length}} 条通知</text><checkbox-group bindchange="changeUnread"><label><checkbox value="unread" checked="{{unread}}" color="#205F78"/>只看未读</label></checkbox-group><button class="text-action bulletin-utility" bindtap="load">刷新</button></view>
+  </block>
+  <view wx:if="{{loading}}" role="status">正在读取公告……</view>
+  <view wx:elif="{{error}}" class="panel">
+    <view class="error" role="alert">{{error}}</view>
+    <button bindtap="load">重新读取</button>
+  </view>
+  <view wx:elif="{{!featured.length && !other.length}}" class="panel">{{search ? '没有找到符合条件的通知。' : unread ? '没有未读通知。' : tab === 'matched' ? '暂无匹配家庭关注的公告，您可查看全部通知。' : '暂无已发布公告。'}}</view>
+  <block wx:else>
+    <view wx:if="{{featured.length}}" class="home-section">
+      <text class="heading section-title">办理事项与更正</text>
+      <template wx:for="{{featured}}" wx:key="id" is="noticeCard" data="{{item: item, seniorList: seniorList, askList: askList}}" />
+    </view>
+    <view wx:if="{{other.length}}" class="home-section">
+      <text wx:if="{{seniorList}}" class="heading section-title">{{featured.length ? '其他通知' : '最新通知'}}</text>
+      <template wx:for="{{other}}" wx:key="id" is="noticeCard" data="{{item: item, seniorList: seniorList, askList: askList}}" />
+    </view>
+  </block>
+  <block wx:if="{{!seniorList}}">
+  <view class="standard-tools panel">
+    <navigator class="link" url="/pages/contacts/index">家人管理 ›</navigator>
+    <navigator class="link" url="/pages/inbox/inbox">求助与回复 ›</navigator>
+    <navigator class="link" url="/pages/family/index">家庭转告记录 ›</navigator>
+    <navigator class="link" url="/pages/questions/index">我的问答记录 ›</navigator>
+  </view>
+  </block>
+</view>
+
+<template name="noticeCard">
+  <navigator wx:if="{{seniorList}}" class="senior-archive-row" hover-class="archive-pressed"
+    aria-label="{{(askList ? '问，' : item.parent_notice_id ? '看更正，' : '听，') + item.title}}"
+    url="{{'/pages/detail/index?id=' + (item.parent_notice_id || item.id) + (item.parent_notice_id ? '&correction=' + item.id : '') + (askList ? '&ask=1' : item.parent_notice_id ? '' : '&listen=1')}}">
+    <text class="archive-action {{!askList && item.parent_notice_id ? 'is-correction' : ''}}">{{askList ? '问' : item.parent_notice_id ? '看更正' : '▶ 听'}}</text>
+    <text class="archive-title">{{item.title}}</text>
+  </navigator>
+  <navigator wx:else class="panel notice-card {{item.parent_notice_id ? 'correction-card' : ''}}"
+    url="{{'/pages/detail/index?id=' + item.id + '&standard=1&version=' + item.version}}"
+    hover-class="notice-card-pressed">
+    <view class="notice-date"><text class="card-label">{{item.category || '社区通知'}}</text><text wx:if="{{item.date}}">{{item.date}}</text></view>
+    <text class="heading notice-card-title">{{item.title}}</text>
+    <view class="notice-meta"><text wx:if="{{item.issuer}}">{{item.issuer}}</text><text wx:if="{{item.effectiveDate}}">生效于 {{item.effectiveDate}}</text><text>第 {{item.version}} 版</text><text wx:if="{{item.parent_notice_id}}" class="bulletin-mark is-correction">更正</text><text wx:if="{{item.unread}}" class="bulletin-mark">未读</text></view>
+  </navigator>
+</template>
+
+
+

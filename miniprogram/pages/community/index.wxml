@@ -1,0 +1,50 @@
+<view class="main chat-page">
+  <text class="title">问社区</text>
+  <text class="meta">可询问已发布的社区通知，也可以接着追问。</text>
+  <view wx:for="{{turns}}" wx:key="index" class="turn" id="turn-{{item.index}}">
+    <text class="copy my-question" selectable>{{item.question}}</text>
+    <view class="panel">
+      <text class="copy" selectable>{{item.answer}}</text>
+      <button wx:for="{{item.citations}}" wx:for-item="reference" wx:key="paragraph" class="text-action citation-link"
+        data-reference="{{reference}}" bindtap="openCitation">《{{reference.title}}》第 {{reference.paragraph}} 段 ›</button>
+      <button wx:if="{{item.speechToken && (playTurn !== item.index || playState === 'idle' || playState === 'error')}}" class="secondary"
+        data-index="{{item.index}}" bindtap="playAnswer">听这句回复</button>
+      <button wx:if="{{playTurn === item.index && (playState === 'loading' || playState === 'playing')}}" class="secondary" bindtap="stopPlayback">停止播放</button>
+      <text wx:if="{{playTurn === item.index && playState === 'loading'}}" class="meta" role="status">正在准备语音……</text>
+      <text wx:if="{{playTurn === item.index && playMessage}}" class="error copy" role="status">{{playMessage}}</text>
+    </view>
+  </view>
+
+  <view class="panel">
+    <text class="heading">{{turns.length ? '您还想问什么？' : '您想问什么？'}}</text>
+    <block wx:if="{{voiceOpen}}">
+      <text class="meta">录音最多 30 秒，用于腾讯云语音转写。请勿说出姓名、电话、门牌号等个人信息。</text>
+      <button class="text-action" bindtap="openPrivacy">查看微信隐私保护指引</button>
+      <button wx:if="{{recordState === 'idle'}}" class="voice-action" bindtap="startRecording" disabled="{{asking}}">{{voiceText ? '重新录音' : '同意并开始录音'}}</button>
+      <button wx:if="{{recordState === 'recording'}}" class="voice-action" bindtap="stopRecording">结束并转文字</button>
+      <text wx:if="{{recordState === 'authorizing'}}" class="meta" role="status">正在请求麦克风授权……</text>
+      <text wx:if="{{recordState === 'starting'}}" class="meta" role="status">正在开启麦克风……</text>
+      <text wx:if="{{recordState === 'recording'}}" class="meta" role="status">正在录音，最多 30 秒。</text>
+      <text wx:if="{{recordState === 'stopping'}}" class="meta" role="status">正在结束录音……</text>
+      <text wx:if="{{recordState === 'transcribing'}}" class="meta" role="status">正在把录音转成文字……</text>
+      <button wx:if="{{settingsNeeded}}" class="secondary" bindtap="openVoiceSettings">打开微信权限设置</button>
+      <button wx:if="{{recordState === 'idle' && !sampleOpen}}" class="text-action" bindtap="openSamples" disabled="{{asking}}">使用示例体验转写</button>
+      <picker wx:if="{{sampleOpen && recordState === 'idle'}}" range="{{voiceSamples}}" value="{{voiceIndex}}" bindchange="selectVoice" disabled="{{asking}}">
+        <view class="field">{{voiceSamples[voiceIndex]}} ›</view>
+      </picker>
+      <block wx:if="{{voiceText && recordState === 'idle'}}">
+        <text class="meta">请核对转写文字，发送前可修改。</text>
+        <textarea class="field question" maxlength="500" aria-label="修改转写文字" value="{{voiceText}}" bindinput="changeVoiceText" disabled="{{asking}}" />
+        <button bindtap="sendVoice" loading="{{asking}}" disabled="{{asking}}">确认提问并听回复</button>
+      </block>
+      <button class="secondary" bindtap="closeVoice" disabled="{{asking}}">{{recordState === 'idle' ? '返回打字提问' : '取消语音，返回打字'}}</button>
+    </block>
+    <block wx:else>
+      <button class="voice-action" bindtap="openVoice" disabled="{{asking}}">语音提问</button>
+      <text class="meta">也可以打字</text>
+      <textarea class="field question" maxlength="500" aria-label="您的问题" placeholder="例如：最近有哪些体检通知？" value="{{question}}" bindinput="changeQuestion" />
+      <button bindtap="sendText" loading="{{asking}}" disabled="{{asking}}">发送</button>
+    </block>
+    <text wx:if="{{error}}" class="error copy" role="alert">{{error}}</text>
+  </view>
+</view>

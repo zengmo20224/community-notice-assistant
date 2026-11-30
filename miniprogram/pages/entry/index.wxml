@@ -1,0 +1,1 @@
+<view wx:if="{{failed}}" class="main"><text>暂时没能打开公告栏。</text><button bindtap="enter">重新进入</button></view>

@@ -1,0 +1,9 @@
+RAGLEX uses the LAME MP3 encoder for optional browser microphone input.
+LAME project: https://lame.sourceforge.io/
+Encoder: @breezystack/lamejs 1.2.7, LGPL-3.0, by Alex Zhukov and contributors.
+The JavaScript module is distributed unmodified in a separate asset (assets/lamejs-*.js).
+Corresponding source: https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c
+Published package: https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7
+License: LGPL-3.0.txt (supplements GPL-3.0.txt)
+The application dynamically loads this module. A modified compatible encoder can
+be substituted at the same asset URL when deploying the application.

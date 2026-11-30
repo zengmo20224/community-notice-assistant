@@ -1,0 +1,19 @@
+{
+  "appid": "wx2f7031396ad571a1",
+  "projectname": "community-notice-assistant",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "minifyWXML": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "tests"
+      }
+    ]
+  }
+}
